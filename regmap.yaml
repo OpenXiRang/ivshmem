@@ -1,0 +1,43 @@
+ip: ivshmem
+contract: { aw: 9, dw: 32 }
+base: 0x10026000
+size: 0x200
+params: [peers]
+regs:
+  - name: intrmask
+    offset: 0x000
+    desc: Interrupt enable mask bit 0 (per local peer)
+    fields: [{ name: val, bits: "3:0", sw: rw, hw: r, reset: 15 }]
+  - name: intrstatus
+    offset: 0x004
+    desc: Local peer pending vector bitmap
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: ivposition
+    offset: 0x008
+    desc: Local VM peer ID position
+    fields: [{ name: val, bits: "3:0", sw: rw, hw: r, reset: 0 }]
+  - name: doorbell
+    offset: 0x00C
+    desc: Ring doorbell ({peer_id[31:16], vec[15:0]})
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: intr_clr
+    offset: 0x010
+    desc: Clear local peer pending interrupts W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: peer_sts
+    offset: 0x020
+    array: { count: peers, stride: 4 }
+    desc: Pending interrupt vector per peer
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0x1F4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0x1F8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0x1FC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

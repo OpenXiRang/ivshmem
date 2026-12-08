@@ -1,0 +1,61 @@
+name: ivshmem
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: ivshmem-xirang-bsv
+  display_name: Inter-VM Shared Memory and Doorbell
+  summary: QEMU ivshmem-doorbell compatible inter-peer shared memory window with parameterized peer doorbell IRQ routing.
+  category: infrastructure
+  subcategories:
+  - ivshmem
+  - ipc
+  ip_family: ivshmem
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 9
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+    width: peers
+params:
+  peers:
+    type: int
+    default: 2
+    range:
+    - 2
+    - 4
+    desc: Number of interconnected VM / subsystem peers
+  shmWords:
+    type: int
+    default: 32
+    range:
+    - 16
+    - 32
+    desc: Shared memory aperture size in 32-bit words
+features: {}
+test:
+  extra:
+  - peers: 4
+    shmWords: 16
+  - peers: 2
+    shmWords: 32
+emit:
+- kind: bsv
+  package: Ivshmem
+  module: mkIvshmem
+  config_type: IvshmemCfg
+  interface: IvshmemIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
